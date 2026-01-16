@@ -1,21 +1,20 @@
 import asyncio
+import uuid
 from temporalio.client import Client
-from workflows import SayHello
-from time import sleep
-
-async def execute(i: int):
-    client = await Client.connect("localhost:7233")
-    result = await client.execute_workflow(
-            SayHello.run,
-            "Luan Cordeiro",
-            id=f"my-workflow-id-{i}",
-            task_queue="say-hello-queue"
-        )
-    print(f"Result: {result}")
+from workflows import GreetingFlow
 
 async def main():
-    for i in range(30):
-        await execute(i)
+    client = await Client.connect("localhost:7233", namespace="SayHello")
+
+    for name in ["Luan", "Tatiane", "Aillyn", "Lara", "João", "Maria", "Pedro", "Ana", "Carlos", "Laura", "Rafael", "Julia", "Bruno", "Camila", "Diego", "Fernanda", "Gabriel", "Isabela", "Mateus", "Natália", "Pedro", "Rafael", "Samuel", "Sophia", "Thiago", "Valentina", "William", "Yara", "Zoe"]:
+        await client.start_workflow(
+            GreetingFlow.run,
+            name,
+            id=f"greeting-{uuid.uuid4()}",
+            task_queue="say-hello-queue",
+        )
+
+    print("finished")
 
 if __name__ == "__main__":
     asyncio.run(main())
